@@ -48,7 +48,7 @@ video{width:100%;max-height:56vh;background:#000;border-radius:14px}
 <section id="home">
   <button class="hero" id="bGal"><span>🎬</span>Elegir video de la galería</button>
   <button class="wide" id="bFile">📁 Buscar en archivos</button>
-  <p class="note">MP4 y MOV. Todo se procesa en tu celular: ningún video se sube a internet.</p>
+  <p class="note">MP4 y MOV. Todo se procesa en tu celular: ningún video se sube a internet. · v2</p>
   <h2 id="hTitle" hidden>Recientes</h2><div id="hist"></div>
   <button class="wide" id="bClear" hidden>Borrar historial</button>
   <input type="file" id="fGal" accept="video/mp4,video/quicktime" hidden>
@@ -57,7 +57,7 @@ video{width:100%;max-height:56vh;background:#000;border-radius:14px}
 
 <section id="edit" hidden>
   <div class="g g3" id="presets">
-    <button data-p="10">WhatsApp</button><button data-p="12">Instagram</button><button data-p="15">TikTok</button>
+    <button data-p="10">WhatsApp</button><button data-p="12">Instagram</button><button data-p="15">TikTok</button><button data-p="12" data-r="h1080" data-f="orig">YouTube</button><button data-p="14">Shorts</button>
   </div>
   <h2>Video original</h2><div class="info" id="info"></div>
   <h2>Vista previa</h2><canvas id="prev"></canvas>
@@ -85,7 +85,7 @@ video{width:100%;max-height:56vh;background:#000;border-radius:14px}
   <button class="main wide" id="bDown">⬇️ Descargar a galería</button>
   <button class="wide" id="bView">▶️ Ver en pantalla completa</button>
   <h2>Compartir</h2>
-  <div class="g g3"><button class="sh">WhatsApp</button><button class="sh">Instagram</button><button class="sh">TikTok</button></div>
+  <div class="g"><button class="sh">WhatsApp</button><button class="sh">Instagram</button><button class="sh">TikTok</button><button class="sh">YouTube</button></div>
   <p class="note">Se abre el menú de compartir de Android: elegí la app ahí.</p>
   <button class="wide" id="bAgain">Convertir otro video</button>
 </section>
@@ -481,7 +481,7 @@ function refresh(){
   }
   $('mbps').value=S.mbps;
   $('mb').textContent=`${S.mbps} Mbps · ${S.mbps<=5?'Baja':S.mbps<=9?'Media':S.mbps<=14?'Alta':'Máxima'}`;
-  for(const b of $('presets').children)b.classList.toggle('on',S.res==='v1080'&&S.fps==='30'&&S.format==='mp4'&&S.codec==='h264'&&S.mbps===+b.dataset.p);
+  for(const b of $('presets').children)b.classList.toggle('on',S.res===(b.dataset.r||'v1080')&&S.fps===(b.dataset.f||'30')&&S.format==='mp4'&&S.codec==='h264'&&S.mbps===+b.dataset.p);
   if(!info)return;
   $('est').textContent='Peso estimado: ~'+MB((S.mbps*1e6+(S.audio==='keep'&&info.audio?160000:0))/8*info.video.duration);
   const [sw,sh]=dims(),[W,H]=targetSize(S.res,sw,sh),differs=Math.abs(sw/sh-W/H)>.02;
@@ -517,7 +517,7 @@ $('bGal').onclick=()=>$('fGal').click();
 $('bFile').onclick=()=>$('fFile').click();
 for(const id of['fGal','fFile'])$(id).onchange=e=>{load(e.target.files[0]);e.target.value=''};
 document.querySelectorAll('[data-k]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;S[g.dataset.k]=b.dataset.v;refresh()});
-$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;Object.assign(S,{res:'v1080',fps:'30',format:'mp4',codec:'h264',mbps:+b.dataset.p});refresh()};
+$('presets').onclick=e=>{const b=e.target.closest('button');if(!b)return;Object.assign(S,{res:b.dataset.r||'v1080',fps:b.dataset.f||'30',format:'mp4',codec:'h264',mbps:+b.dataset.p});refresh()};
 $('mbps').oninput=e=>{S.mbps=+e.target.value;refresh()};
 $('pos').oninput=e=>{S.pos=e.target.value/100;preview()};
 $('bCrop').onclick=()=>{S.crop=!S.crop;refresh()};
