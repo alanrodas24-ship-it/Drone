@@ -41,7 +41,7 @@ video{width:100%;max-height:56vh;background:#000;border-radius:14px}
 .hist img{width:54px;height:54px;object-fit:cover;border-radius:8px}.hist small{color:var(--mut);display:block;font-size:12px}
 #movie{position:fixed;inset:0;z-index:8;background:#000;display:flex;flex-direction:column}
 .edtop{display:flex;justify-content:space-between;padding:calc(8px + env(safe-area-inset-top)) 12px 8px}
-.edtop button{min-height:42px}.edtop .expo{background:var(--ac);border:0;color:#140900;font-weight:800;padding:0 20px}
+.edtop button{min-height:42px}.edr{display:flex;gap:8px}.edtop .expo{background:var(--ac);border:0;color:#140900;font-weight:800;padding:0 20px}
 .view{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
 #emptyEd{width:100%;padding:16px}#stage{height:100%;width:100%;display:flex;align-items:center;justify-content:center}
 #screen{max-height:100%;max-width:100%;height:100%;background:#000;overflow:hidden}
@@ -75,7 +75,7 @@ video{width:100%;max-height:56vh;background:#000;border-radius:14px}
   <button class="hero" id="bGal"><span>🎬</span>Elegir video de la galería</button>
   <button class="wide" id="bFile">📁 Buscar en archivos</button>
   <button class="main wide" id="bEditor">✂️ Editar y unir videos</button>
-  <p class="note">MP4 y MOV. Todo se procesa en tu celular: ningún video se sube a internet. · v5</p>
+  <p class="note">MP4 y MOV. Todo se procesa en tu celular: ningún video se sube a internet. · v6</p>
   <h2 id="hTitle" hidden>Recientes</h2><div id="hist"></div>
   <button class="wide" id="bClear" hidden>Borrar historial</button>
   <input type="file" id="fGal" accept="video/mp4,video/quicktime" hidden>
@@ -107,7 +107,7 @@ video{width:100%;max-height:56vh;background:#000;border-radius:14px}
 </section>
 
 <section id="movie" hidden>
-  <div class="edtop"><button id="closeEd">✕</button><button class="expo" id="export">Exportar</button></div>
+  <div class="edtop"><button id="closeEd">✕</button><div class="edr"><button id="qual">1080p ▾</button><button class="expo" id="export">Exportar</button></div></div>
   <input type="file" id="fClips" accept="video/mp4,video/quicktime" multiple hidden>
   <input type="file" id="fMusic" accept="audio/*" hidden>
   <div class="view">
@@ -124,7 +124,7 @@ video{width:100%;max-height:56vh;background:#000;border-radius:14px}
     <div data-s="trans"><h2>Transición (entre todos los clips)</h2><div class="g" data-m="trans"><button data-v="none">Sin transición</button><button data-v="black">Fundido negro</button><button data-v="cross">Disolver</button><button data-v="slide">Deslizar</button></div></div>
     <div data-s="music"><h2>Música</h2><p class="note" id="musicName"></p><div class="g"><button id="bMusic">🎵 Elegir música</button><button id="noMusic">Quitar música</button></div><h2>Volumen</h2><input type="range" id="mvol" min="0" max="100" value="80"></div>
     <div data-s="sound"><h2>Sonido de los videos</h2><div class="g" data-m="orig"><button data-v="true">Mantener</button><button data-v="false">Silenciar</button></div></div>
-    <div data-s="format"><h2>Tamaño</h2><div class="g g3" data-m="size"><button data-v="v1080">Vertical</button><button data-v="h1080">Horizontal</button><button data-v="720">720p</button></div><h2>Si no entra justo</h2><div class="g" data-m="crop"><button data-v="true">Recortar</button><button data-v="false">Fondo borroso</button></div><h2>FPS y calidad</h2><div class="g" data-m="fps"><button data-v="30">30 FPS</button><button data-v="60">60 FPS</button></div><div class="g g3" data-m="mbps" style="margin-top:8px"><button data-v="8">Media</button><button data-v="12">Alta</button><button data-v="18">Máxima</button></div></div>
+    <div data-s="format"><h2>Calidad al guardar</h2><div class="g" data-m="res"><button data-v="720">720p</button><button data-v="1080">1080p Full HD</button><button data-v="1520">2.7K</button><button data-v="2160">4K</button></div><p class="note" id="qinfo"></p><h2>Forma</h2><div class="g" data-m="size"><button data-v="v">Vertical</button><button data-v="h">Horizontal</button></div><h2>Si no entra justo</h2><div class="g" data-m="crop"><button data-v="true">Recortar</button><button data-v="false">Fondo borroso</button></div><h2>FPS y calidad</h2><div class="g" data-m="fps"><button data-v="30">30 FPS</button><button data-v="60">60 FPS</button></div><div class="g g3" data-m="mbps" style="margin-top:8px"><button data-v="8">Media</button><button data-v="12">Alta</button><button data-v="18">Máxima</button></div></div>
     <button class="main wide" id="ok">Listo</button>
   </div>
 </section>
@@ -356,8 +356,9 @@ function writeWebm(v,a,durMs){
 const CODECS={h264:['avc1.640028','avc1.64002A','avc1.640033','avc1.4D0028','avc1.42E028','avc1.42E033'],
   h265:['hvc1.1.6.L120.B0','hvc1.1.6.L123.B0','hvc1.1.6.L153.B0'],
   vp9:['vp09.00.40.08','vp09.00.41.08','vp09.00.51.08']};
+const BIG=['avc1.640033','avc1.640034','avc1.64003C','avc1.4D0033','avc1.42E033','avc1.42E034'];
 async function pickEncoder(kind,w,h,fps,bitrate){
-  for(const codec of CODECS[kind]){
+  for(const codec of (kind==='h264'&&w*h>2100000?BIG:CODECS[kind])){
     const c={codec,width:w,height:h,framerate:fps,bitrate,bitrateMode:'variable',latencyMode:'quality'};
     if(kind==='h264')c.avc={format:'avc'};
     if(kind==='h265')c.hevc={format:'hevc'};
@@ -632,7 +633,7 @@ addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ===== EDITOR: unir, cortar, velocidad, transiciones y música ===== */
 const clips=[];let sel=-1,music=null,uid=0;
-const M={size:'v1080',fps:30,mbps:12,crop:true,trans:'none',orig:true,mvol:.8};
+const M={size:'v',res:1080,fps:30,mbps:12,crop:true,trans:'none',orig:true,mvol:.8};
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const SR=48000;
 const clipDur=c=>(c.end-c.start)/c.speed;
@@ -728,14 +729,17 @@ async function encodeAudio(mix,store,state){
   return{type:'audio',scale:SR,samples:out,entry:audioEntry({channels:2,rate:SR,asc:asc||new Uint8Array([0x11,0x90])})};
 }
 
+const QN={720:'720p',1080:'1080p',1520:'2.7K',2160:'4K'};
+const movieSize=o=>{const [a,b]={720:[1280,720],1080:[1920,1080],1520:[2704,1520],2160:[3840,2160]}[o.res];return o.size==='v'?[b,a]:[a,b]};
+const movieMbps=o=>Math.round(o.mbps*{720:.6,1080:1,1520:1.8,2160:3}[o.res]);
 async function renderMovie(list,o,onProgress,signal){
   if(!('VideoEncoder'in window))throw Error('Abrí la app con Chrome actualizado.');
   const state={check(){if(signal.aborted)throw new DOMException('Cancelado','AbortError')}};
   const total=list.reduce((s,c)=>s+clipDur(c),0);
   if(total>600)throw Error('El video final supera los 10 minutos. Recortá algún clip.');
-  const [W,H]=o.size==='v1080'?[1080,1920]:o.size==='h1080'?[1920,1080]:[1280,720];
-  const fps=o.fps,cfg=await pickEncoder('h264',W,H,fps,o.mbps*1e6);
-  if(!cfg)throw Error('Tu celular no puede crear este tamaño. Probá 720p.');
+  const [W,H]=movieSize(o);
+  const fps=o.fps,cfg=await pickEncoder('h264',W,H,fps,movieMbps(o)*1e6);
+  if(!cfg)throw Error(`Tu celular no puede guardar en ${QN[o.res]} con esta forma. Probá una calidad menor${o.size==='v'?' o Horizontal':''}.`);
   const store=makeStore(),vs=[];let desc=null,err=null;
   const enc=new VideoEncoder({error:e=>err=e,output:(c,m)=>{
     const d=new Uint8Array(c.byteLength);c.copyTo(d);
@@ -907,6 +911,13 @@ tl.addEventListener('touchend',endPinch);tl.addEventListener('touchcancel',endPi
 /* al agregar videos, achica la línea de tiempo para que los largos se puedan manejar */
 function fitZoom(){PXS=Math.max(6,Math.min(44,3*innerWidth/Math.max(1,totalDur())))}
 
+function qualInfo(){
+  $('qual').textContent=QN[M.res]+' ▾';
+  const big=Math.max(0,...clips.map(c=>Math.min(c.info.video.w,c.info.video.h)));
+  const src=!big?'':big>=2000?'Tus videos llegan a 4K. ':big>=1400?'Tus videos llegan a 2.7K. ':big>=1000?'Tus videos son 1080p. ':'Tus videos son de menos de 1080p. ';
+  $('qinfo').textContent=src+(big&&M.res>big*1.05?'Elegir más calidad que la original no agrega detalle. ':'')+(clips.length?'Peso aproximado: '+MB(movieMbps(M)*1e6/8*totalDur())+'.':'');
+}
+$('qual').onclick=()=>openSheet('format');
 function drawEditor(at){
   const T=at??now(),has=clips.length>0;
   sel=Math.min(sel,clips.length-1);
@@ -928,7 +939,7 @@ function drawEditor(at){
   tl.replaceChildren(row,row2);
   tl.scrollLeft=Math.min(T,totalDur())*PXS;label();
   for(const b of $('tools').children)b.disabled=!has&&b.dataset.t!=='music';
-  const box=$('screen');box.style.aspectRatio=M.size==='v1080'?'9/16':'16/9';cv.style.objectFit=M.crop?'cover':'contain';
+  const box=$('screen');box.style.aspectRatio=M.size==='v'?'9/16':'16/9';qualInfo();cv.style.objectFit=M.crop?'cover':'contain';
   if(has&&!playing)showAt(...locate(now()));
   if(!has){cv.removeAttribute('src');cv.dataset.src='';cv.load()}
 }
