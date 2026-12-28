@@ -49,18 +49,18 @@ video{width:100%;max-height:56vh;background:#000;border-radius:14px}
 .ctrl{display:flex;align-items:center;gap:14px;padding:4px 12px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
 .ctrl button{min-height:44px;width:56px}
 .tlwrap{position:relative;background:var(--bg)}
-#tl{overflow-x:auto;padding:12px 0 8px;scrollbar-width:none;overscroll-behavior-x:contain}#tl::-webkit-scrollbar{display:none}
+#tl{overflow-x:auto;touch-action:pan-x;padding:12px 0 8px;scrollbar-width:none;overscroll-behavior-x:contain}#tl::-webkit-scrollbar{display:none}
 .row2{display:flex;align-items:center;width:max-content;margin-bottom:6px}.pad{flex:0 0 50vw}
 .head{position:absolute;left:50%;top:4px;bottom:4px;width:2px;margin-left:-1px;background:#fff;pointer-events:none;z-index:4}
 .clip{position:relative;flex:0 0 auto;height:56px;background:#222}
 .strip{position:absolute;inset:0;display:flex;overflow:hidden;box-shadow:inset -1px 0 #000}.strip img,.strip i{width:52px;height:56px;flex:0 0 52px;object-fit:cover;pointer-events:none}
 .clip em{position:absolute;left:16px;bottom:2px;font:11px system-ui;background:#000a;padding:1px 5px;border-radius:4px}
 .clip.on{z-index:2}.clip.on::after{content:'';position:absolute;inset:-2px 0;border:2px solid #fff;pointer-events:none}
-.h{position:absolute;top:-2px;bottom:-2px;width:24px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:3}
-.h.l{left:-24px;border-radius:8px 0 0 8px}.h.r{right:-24px;border-radius:0 8px 8px 0}
+.h{position:absolute;top:-2px;bottom:-2px;width:30px;background:#fff;color:#000;display:flex;align-items:center;justify-content:center;touch-action:none;z-index:3}
+.h.l{left:-30px;border-radius:8px 0 0 8px}.h.r{right:-30px;border-radius:0 8px 8px 0}
 .tr{position:absolute;left:-13px;top:15px;width:26px;height:26px;min-height:0;padding:0;border-radius:6px;background:#fff;color:#000;font-size:12px;z-index:3}.tr.on{background:var(--ac);color:#140900}
 .clip.on .tr,.clip.on+.clip .tr{display:none}.clip.on{z-index:3}
-.plus{flex:0 0 52px;height:56px;margin-left:28px;background:#fff;color:#000;font-size:26px}
+.plus{flex:0 0 52px;height:56px;margin-left:34px;background:#fff;color:#000;font-size:26px}
 .mus{flex:0 0 auto;height:30px;line-height:30px;padding:0 10px;background:#14333a;color:#8fd9e8;border-radius:6px;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 #tools{display:flex;overflow-x:auto;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom));background:var(--bg);scrollbar-width:none}
 #tools button{flex:0 0 72px;min-height:58px;background:none;border:0;font-size:11px;font-weight:500;padding:0}#tools span{display:block;font-size:22px}
@@ -75,7 +75,7 @@ video{width:100%;max-height:56vh;background:#000;border-radius:14px}
   <button class="hero" id="bGal"><span>🎬</span>Elegir video de la galería</button>
   <button class="wide" id="bFile">📁 Buscar en archivos</button>
   <button class="main wide" id="bEditor">✂️ Editar y unir videos</button>
-  <p class="note">MP4 y MOV. Todo se procesa en tu celular: ningún video se sube a internet. · v4</p>
+  <p class="note">MP4 y MOV. Todo se procesa en tu celular: ningún video se sube a internet. · v5</p>
   <h2 id="hTitle" hidden>Recientes</h2><div id="hist"></div>
   <button class="wide" id="bClear" hidden>Borrar historial</button>
   <input type="file" id="fGal" accept="video/mp4,video/quicktime" hidden>
@@ -797,7 +797,7 @@ async function renderMovie(list,o,onProgress,signal){
 }
 
 /* ----- interfaz del editor (línea de tiempo) ----- */
-const PXS=44;let cur=0,playing=false,loading=false,dragging=false,pendingSeek=null;
+let PXS=44;let cur=0,playing=false,loading=false,dragging=false,pendingSeek=null;
 const cv=$('cv'),tl=$('tl'),bgm=new Audio();
 const offset=i=>clips.slice(0,i).reduce((s,c)=>s+clipDur(c),0);
 const totalDur=()=>offset(clips.length);
@@ -864,21 +864,48 @@ function paintStrips(){document.querySelectorAll('.clip').forEach((el,i)=>clips[
 
 function handle(side,c,el){
   const h=document.createElement('b');h.className='h '+side;h.textContent='❘';
+  h.onclick=e=>e.stopPropagation();
   h.onpointerdown=e=>{
     e.preventDefault();e.stopPropagation();pause();dragging=true;h.setPointerCapture(e.pointerId);
-    const x0=e.clientX,s0=c.start,e0=c.end;
-    h.onpointermove=m=>{
-      const d=(m.clientX-x0)/PXS*c.speed;
-      if(side==='l')c.start=Math.max(0,Math.min(s0+d,c.end-.3));else c.end=Math.min(c.dur,Math.max(e0+d,c.start+.3));
+    const x0=e.clientX,sc0=tl.scrollLeft,s0=c.start,e0=c.end;let x=x0,moved=false;
+    const apply=()=>{
+      const d=(x-x0+tl.scrollLeft-sc0)/PXS*c.speed;
+      if(side==='l'){
+        c.start=Math.max(0,Math.min(s0+d,c.end-.3));
+        el.style.marginLeft=(c.start-s0)/c.speed*PXS+'px';   // el borde sigue al dedo
+      }else c.end=Math.min(c.dur,Math.max(e0+d,c.start+.3));
       strip(el,c);showAt(clips.indexOf(c),side==='l'?c.start:c.end-.02);
+      $('time').textContent='Duración del clip: '+fmt(clipDur(c));
     };
+    const auto=setInterval(()=>{   // cerca del borde de la pantalla, la línea avanza sola
+      if(!moved)return;
+      const v=x>innerWidth-44?7:x<44?-7:0,before=tl.scrollLeft;
+      if(v){tl.scrollLeft+=v;if(tl.scrollLeft!==before)apply()}
+    },30);
+    h.onpointermove=m=>{x=m.clientX;if(Math.abs(x-x0)>3)moved=true;if(moved)apply()};
     h.onpointerup=h.onpointercancel=()=>{
-      h.onpointermove=null;dragging=false;const i=clips.indexOf(c);
-      drawEditor(offset(i)+(side==='l'?0:clipDur(c)-.02));
+      clearInterval(auto);h.onpointermove=h.onpointerup=h.onpointercancel=null;dragging=false;
+      const i=clips.indexOf(c);
+      drawEditor(moved?offset(i)+(side==='l'?0:Math.max(0,clipDur(c)-.02)):undefined);
     };
   };
   return h;
 }
+
+/* zoom con dos dedos, como en CapCut */
+let pinch=null;
+const gap=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+tl.addEventListener('touchstart',e=>{if(e.touches.length===2&&!dragging){pause();pinch={d:gap(e.touches),p:PXS,T:now()};dragging=true}},{passive:true});
+tl.addEventListener('touchmove',e=>{
+  if(!pinch||e.touches.length<2)return;e.preventDefault();
+  PXS=Math.max(3,Math.min(100,pinch.p*gap(e.touches)/pinch.d));
+  paintStrips();const m=tl.querySelector('.mus');if(m)m.style.width=Math.max(150,totalDur()*PXS)+'px';
+  tl.scrollLeft=pinch.T*PXS;label();
+},{passive:false});
+const endPinch=e=>{if(pinch&&e.touches.length<2){const T=pinch.T;pinch=null;dragging=false;drawEditor(T)}};
+tl.addEventListener('touchend',endPinch);tl.addEventListener('touchcancel',endPinch);
+/* al agregar videos, achica la línea de tiempo para que los largos se puedan manejar */
+function fitZoom(){PXS=Math.max(6,Math.min(44,3*innerWidth/Math.max(1,totalDur())))}
 
 function drawEditor(at){
   const T=at??now(),has=clips.length>0;
@@ -913,7 +940,7 @@ async function addClips(list){
       const info=await demux(f),d=info.video.duration;
       const c={id:++uid,file:f,info,url:URL.createObjectURL(f),start:0,end:d,dur:d,speed:1,thumbs:[]};
       c.thumbs.length=Math.min(24,Math.max(2,Math.ceil(d/2)));
-      clips.push(c);drawEditor();await makeThumbs(c);
+      clips.push(c);fitZoom();drawEditor();await makeThumbs(c);
     }catch(e){toast(`${f.name}: ${e.message}`)}
   }
 }
