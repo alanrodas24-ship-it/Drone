@@ -39,6 +39,8 @@ input[type=range]{width:100%;height:48px;accent-color:var(--ac)}
 video{width:100%;max-height:56vh;background:#000;border-radius:14px}
 .hist{display:flex;gap:12px;align-items:center;background:var(--card);border-radius:14px;padding:10px;margin-bottom:8px;width:100%;text-align:left;font-weight:400}
 .hist img{width:54px;height:54px;object-fit:cover;border-radius:8px}.hist small{color:var(--mut);display:block;font-size:12px}
+#timeline{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px}#timeline button{flex:0 0 auto}
+#cv{max-height:36vh;margin-top:10px}
 #toast{position:fixed;left:16px;right:16px;bottom:100px;z-index:20;background:#3a1d1d;border:1px solid #a44;padding:14px;border-radius:14px;line-height:1.4}
 </style>
 </head>
@@ -48,7 +50,8 @@ video{width:100%;max-height:56vh;background:#000;border-radius:14px}
 <section id="home">
   <button class="hero" id="bGal"><span>🎬</span>Elegir video de la galería</button>
   <button class="wide" id="bFile">📁 Buscar en archivos</button>
-  <p class="note">MP4 y MOV. Todo se procesa en tu celular: ningún video se sube a internet. · v2</p>
+  <button class="main wide" id="bEditor">✂️ Editar y unir videos</button>
+  <p class="note">MP4 y MOV. Todo se procesa en tu celular: ningún video se sube a internet. · v3</p>
   <h2 id="hTitle" hidden>Recientes</h2><div id="hist"></div>
   <button class="wide" id="bClear" hidden>Borrar historial</button>
   <input type="file" id="fGal" accept="video/mp4,video/quicktime" hidden>
@@ -77,6 +80,32 @@ video{width:100%;max-height:56vh;background:#000;border-radius:14px}
   <p class="note">H.264 es el recomendado para redes. WebM usa siempre VP9.</p>
   <h2>Audio</h2><div class="g" data-k="audio"><button data-v="keep">Mantener audio</button><button data-v="none">Quitar audio</button></div>
   <div class="dock"><button class="main" id="go">CONVERTIR</button></div>
+</section>
+
+<section id="movie" hidden>
+  <div id="emptyEd"><button class="hero" id="addFirst"><span>➕</span>Agregar videos</button></div>
+  <input type="file" id="fClips" accept="video/mp4,video/quicktime" multiple hidden>
+  <div id="clipBox">
+    <h2>Clips (tocá uno para editarlo)</h2><div id="timeline"></div>
+    <div class="g"><button id="addBtn">➕ Agregar videos</button><button id="dup">📋 Copiar clip</button></div>
+    <video id="cv" controls playsinline preload="auto"></video>
+    <h2>Cortar · Inicio <span id="tInL"></span></h2><input type="range" id="tIn" min="0" step="0.1">
+    <h2>Cortar · Final <span id="tOutL"></span></h2><input type="range" id="tOut" min="0" step="0.1">
+    <div class="g"><button id="split">✂️ Dividir aquí</button><button id="del">🗑️ Quitar clip</button><button id="left">← Mover antes</button><button id="right">Mover después →</button></div>
+    <h2>Velocidad de este clip</h2><div class="g g3" id="speeds"><button data-v="0.25">0.25×</button><button data-v="0.5">0.5×</button><button data-v="1">Normal</button><button data-v="1.5">1.5×</button><button data-v="2">2×</button><button data-v="4">4×</button></div>
+    <h2>Transición entre clips</h2><div class="g" data-m="trans"><button data-v="none">Sin transición</button><button data-v="black">Fundido negro</button><button data-v="cross">Disolver</button><button data-v="slide">Deslizar</button></div>
+    <h2>Música</h2><p class="note" id="musicName"></p>
+    <div class="g"><button id="bMusic">🎵 Elegir música</button><button id="noMusic">Quitar música</button></div>
+    <input type="file" id="fMusic" accept="audio/*" hidden>
+    <h2>Volumen de la música</h2><input type="range" id="mvol" min="0" max="100" value="80">
+    <h2>Sonido de los videos</h2><div class="g" data-m="orig"><button data-v="true">Mantener</button><button data-v="false">Silenciar</button></div>
+    <h2>Tamaño final</h2><div class="g g3" data-m="size"><button data-v="v1080">Vertical</button><button data-v="h1080">Horizontal</button><button data-v="720">720p</button></div>
+    <h2>Si el video no entra justo</h2><div class="g" data-m="crop"><button data-v="true">Recortar</button><button data-v="false">Fondo borroso</button></div>
+    <h2>FPS y calidad</h2><div class="g" data-m="fps"><button data-v="30">30 FPS</button><button data-v="60">60 FPS</button></div>
+    <div class="g g3" data-m="mbps" style="margin-top:8px"><button data-v="8">Media</button><button data-v="12">Alta</button><button data-v="18">Máxima</button></div>
+    <p class="note" id="total"></p>
+  </div>
+  <div class="dock" id="expDock"><button class="main" id="export">CREAR VIDEO</button></div>
 </section>
 
 <section id="done" hidden>
@@ -468,7 +497,7 @@ const MB=b=>b>=1e9?(b/1e9).toFixed(2)+' GB':(b/1e6).toFixed(1)+' MB';
 const clock=s=>`${Math.floor(s/60)}:${String(Math.round(s)%60).padStart(2,'0')}`;
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(t._);t._=setTimeout(()=>t.hidden=true,6000)}
 $('toast').onclick=()=>$('toast').hidden=true;
-function show(id){for(const s of['home','edit','done'])$(s).hidden=s!==id;$('back').hidden=id==='home';$('toast').hidden=true;scrollTo(0,0);if(id!=='done')$('out').pause();if(id==='home')renderHist()}
+function show(id){if(id!=='movie')$('cv').pause();for(const s of['home','edit','movie','done'])$(s).hidden=s!==id;$('back').hidden=id==='home';$('toast').hidden=true;scrollTo(0,0);if(id!=='done')$('out').pause();if(id==='home')renderHist()}
 function cells(el,arr){el.replaceChildren(...arr.map(([k,v])=>{const d=document.createElement('div'),s=document.createElement('small'),b=document.createElement('b');s.textContent=k;b.textContent=v;d.append(s,b);return d}))}
 const dims=()=>{const v=info.video;return v.rotation%180?[v.h,v.w]:[v.w,v.h]};
 
@@ -580,6 +609,242 @@ async function renderHist(){
 $('bClear').onclick=async()=>{if(confirm('¿Borrar el historial?')){await tx('readwrite',s=>s.clear());renderHist()}};
 addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* ===== EDITOR: unir, cortar, velocidad, transiciones y música ===== */
+const clips=[];let sel=-1,music=null,uid=0;
+const M={size:'v1080',fps:30,mbps:12,crop:true,trans:'none',orig:true,mvol:.8};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const SR=48000;
+const clipDur=c=>(c.end-c.start)/c.speed;
+const fmt=s=>`${Math.floor(s/60)}:${(s%60).toFixed(1).padStart(4,'0')}`;
+
+async function addClips(list){
+  for(const f of list){
+    try{
+      const info=await demux(f),d=info.video.duration;
+      clips.push({id:++uid,file:f,info,url:URL.createObjectURL(f),start:0,end:d,dur:d,speed:1});
+    }catch(e){toast(`${f.name}: ${e.message}`)}
+  }
+  if(sel<0&&clips.length)sel=0;
+  drawEditor();
+}
+function drawEditor(){
+  const has=sel>=0&&clips[sel];
+  $('clipBox').hidden=!has;$('emptyEd').hidden=!!has;$('expDock').hidden=!has;
+  $('timeline').replaceChildren(...clips.map((c,i)=>{
+    const b=document.createElement('button');b.className=i===sel?'on':'';
+    b.textContent=`${i+1} · ${fmt(clipDur(c))}${c.speed!==1?' · '+c.speed+'×':''}`;
+    b.onclick=()=>{sel=i;drawEditor()};return b;
+  }));
+  if(has){
+    const c=clips[sel],v=$('cv');
+    if(v.dataset.id!==String(c.id)){v.dataset.id=c.id;v.src=c.url;v.onloadedmetadata=()=>{v.currentTime=c.start;v.playbackRate=c.speed}}
+    else v.playbackRate=c.speed;
+    for(const [id,val] of [['tIn',c.start],['tOut',c.end]]){$(id).max=c.dur;$(id).value=val}
+    $('tInL').textContent=fmt(c.start);$('tOutL').textContent=fmt(c.end);
+    for(const b of $('speeds').children)b.classList.toggle('on',+b.dataset.v===c.speed);
+  }
+  for(const g of document.querySelectorAll('[data-m]'))for(const b of g.children)b.classList.toggle('on',String(M[g.dataset.m])===b.dataset.v);
+  $('musicName').textContent=music?'🎵 '+music.name:'Sin música';$('noMusic').hidden=!music;
+  $('total').textContent='Duración final: '+fmt(clips.reduce((s,c)=>s+clipDur(c),0));
+}
+
+/* cuadros decodificados de un tramo, en orden */
+async function* clipFrames(c,state){
+  const v=c.info.video,S_=v.samples,q=[],read=reader(c.file);
+  const t=s=>(s.pts-v.edit)/v.scale;
+  let i=0;for(let k=0;k<S_.length;k++)if(S_[k].key&&t(S_[k])<=c.start+.001)i=k;
+  let last=S_.findIndex(s=>(s.dts-v.edit)/v.scale>c.end+.5);if(last<0)last=S_.length;
+  let err=null,done=false,flushing=null;
+  const dec=new VideoDecoder({output:f=>q.push(f),error:e=>err=e});
+  try{
+    dec.configure({codec:v.codec,codedWidth:v.w,codedHeight:v.h,description:v.description});
+    while(true){
+      state.check();
+      if(q.length){yield q.shift();continue}
+      if(err)throw Error(`No pude leer "${c.file.name}". Sacá ese clip o usá el video original.`);
+      if(i<last){
+        if(dec.decodeQueueSize<8){const s=S_[i++];dec.decode(new EncodedVideoChunk({type:s.key?'key':'delta',timestamp:Math.round(t(s)*1e6),data:await read(s)}))}
+        else await sleep(4);
+        continue;
+      }
+      if(!flushing)flushing=dec.flush().then(()=>done=true,e=>{err=e;done=true});
+      if(done&&!q.length){if(err)continue;break}
+      await sleep(4);
+    }
+  }finally{q.forEach(f=>f.close());if(dec.state!=='closed')dec.close()}
+}
+
+/* audio: mezcla el sonido de cada clip y la música en un solo buffer */
+async function mixClipAudio(c,at,len,mix,state){
+  const a=c.info.audio;if(!a||!a.isAAC)return;
+  const total=mix[0].length,from=Math.round(at*SR),to=Math.min(total,Math.round((at+len)*SR));
+  let err=null;
+  const dec=new AudioDecoder({error:e=>err=e,output:d=>{
+    const n=d.numberOfFrames,rate=d.sampleRate,ts=d.timestamp/1e6,ch=[];
+    for(let k=0;k<Math.min(2,d.numberOfChannels);k++){const x=new Float32Array(n);d.copyTo(x,{planeIndex:k,format:'f32-planar'});ch.push(x)}
+    d.close();
+    const j0=Math.max(from,Math.ceil((at+(ts-c.start)/c.speed)*SR)),j1=Math.min(to,Math.ceil((at+(ts+n/rate-c.start)/c.speed)*SR));
+    for(let j=j0;j<j1;j++){
+      const p=Math.max(0,(c.start+(j/SR-at)*c.speed-ts)*rate),i=Math.min(n-1,p|0),f=p-(p|0),i2=Math.min(n-1,i+1);
+      for(let k=0;k<2;k++){const x=ch[k]||ch[0];mix[k][j]+=x[i]+(x[i2]-x[i])*f}
+    }
+  }});
+  try{
+    dec.configure({codec:'mp4a.40.2',sampleRate:a.rate,numberOfChannels:a.channels,description:a.asc});
+    const read=reader(c.file);
+    for(const s of a.samples){
+      const t=(s.pts-a.edit)/a.scale;
+      if(t<c.start-.1)continue;if(t>c.end)break;
+      while(dec.decodeQueueSize>20&&!err){state.check();await sleep(4)}
+      if(err)break;
+      dec.decode(new EncodedAudioChunk({type:'key',timestamp:Math.round(t*1e6),data:await read(s)}));
+    }
+    await dec.flush();
+    if(err)throw err;
+  }finally{if(dec.state!=='closed')dec.close()}
+}
+async function mixMusic(file,mix,vol){
+  let buf;
+  try{buf=await new OfflineAudioContext(2,1,SR).decodeAudioData(await file.arrayBuffer())}
+  catch(e){throw Error('No pude leer esa música. Probá con un MP3 o M4A.')}
+  const n=mix[0].length,fade=Math.min(n,SR*2);
+  for(let k=0;k<2;k++){
+    const x=buf.getChannelData(Math.min(k,buf.numberOfChannels-1));
+    for(let j=0;j<n;j++)mix[k][j]+=x[j%x.length]*vol*(j>n-fade?(n-j)/fade:1);
+  }
+}
+async function encodeAudio(mix,store,state){
+  const cfg={codec:'mp4a.40.2',sampleRate:SR,numberOfChannels:2,bitrate:128000};
+  if(!('AudioEncoder'in window)||!(await AudioEncoder.isConfigSupported(cfg)).supported)
+    throw Error('Este celular no puede crear el audio. Sacá la música y apagá "Sonido de los videos".');
+  const out=[];let asc=null,err=null;
+  const enc=new AudioEncoder({error:e=>err=e,output:(c,m)=>{
+    const d=new Uint8Array(c.byteLength);c.copyTo(d);
+    const x=m?.decoderConfig?.description;if(x&&!asc)asc=new Uint8Array(ArrayBuffer.isView(x)?x.buffer.slice(x.byteOffset,x.byteOffset+x.byteLength):x.slice(0));
+    const dur=Math.round((c.duration||21333)*SR/1e6);
+    out.push({size:d.length,off:store.add(d),pts:out.length*dur,dur,key:true});
+  }});
+  enc.configure(cfg);
+  const n=mix[0].length;
+  for(let o=0;o<n;o+=4800){
+    state.check();if(err)throw err;
+    const m=Math.min(4800,n-o),data=new Float32Array(m*2);
+    for(let k=0;k<2;k++)for(let j=0;j<m;j++)data[k*m+j]=Math.max(-1,Math.min(1,mix[k][o+j]));
+    const ad=new AudioData({format:'f32-planar',sampleRate:SR,numberOfFrames:m,numberOfChannels:2,timestamp:Math.round(o*1e6/SR),data});
+    enc.encode(ad);ad.close();
+    while(enc.encodeQueueSize>10&&!err)await sleep(4);
+  }
+  await enc.flush();enc.close();if(err)throw err;
+  return{type:'audio',scale:SR,samples:out,entry:audioEntry({channels:2,rate:SR,asc:asc||new Uint8Array([0x11,0x90])})};
+}
+
+async function renderMovie(list,o,onProgress,signal){
+  if(!('VideoEncoder'in window))throw Error('Abrí la app con Chrome actualizado.');
+  const state={check(){if(signal.aborted)throw new DOMException('Cancelado','AbortError')}};
+  const total=list.reduce((s,c)=>s+clipDur(c),0);
+  if(total>600)throw Error('El video final supera los 10 minutos. Recortá algún clip.');
+  const [W,H]=o.size==='v1080'?[1080,1920]:o.size==='h1080'?[1920,1080]:[1280,720];
+  const fps=o.fps,cfg=await pickEncoder('h264',W,H,fps,o.mbps*1e6);
+  if(!cfg)throw Error('Tu celular no puede crear este tamaño. Probá 720p.');
+  const store=makeStore(),vs=[];let desc=null,err=null;
+  const enc=new VideoEncoder({error:e=>err=e,output:(c,m)=>{
+    const d=new Uint8Array(c.byteLength);c.copyTo(d);
+    const x=m?.decoderConfig?.description;if(x&&!desc)desc=new Uint8Array(ArrayBuffer.isView(x)?x.buffer.slice(x.byteOffset,x.byteOffset+x.byteLength):x.slice(0));
+    vs.push({size:d.length,off:store.add(d),pts:Math.round(c.timestamp*fps/1e6)*1000,dur:1000,key:c.type==='key'});
+  }});
+  const mk=()=>{const c=new OffscreenCanvas(W,H),x=c.getContext('2d',{alpha:false});x.imageSmoothingQuality='high';return[c,x]};
+  const [main,mx]=mk(),[layer,lx]=mk(),[prev,px]=mk();
+  let n=0,thumbURL='';
+  const all=Math.max(1,Math.round(total*fps));
+  try{
+    enc.configure(cfg);
+    for(let k=0;k<list.length;k++){
+      const c=list[k],v=c.info.video,count=Math.max(1,Math.round(clipDur(c)*fps));
+      const T=Math.min(Math.round(fps*.5),count>>1);
+      const it=clipFrames(c,state);let cur=null,nxt=(await it.next()).value;
+      try{
+        for(let f=0;f<count;f++){
+          const want=(c.start+f/fps*c.speed)*1e6+1000;
+          while(nxt&&(!cur||nxt.timestamp<=want)){cur?.close();cur=nxt;nxt=null;nxt=(await it.next()).value}
+          if(!cur)throw Error(`El tramo elegido de "${c.file.name}" está vacío.`);
+          paint(lx,cur,cur.displayWidth,cur.displayHeight,v.rotation,W,H,o.crop,.5);
+          mx.globalAlpha=1;
+          const p=T&&f<T?(f+1)/(T+1):1;
+          if(o.trans==='black'){
+            let al=k>0?p:1;if(k<list.length-1&&T&&f>=count-T)al=Math.min(al,(count-f)/(T+1));
+            mx.fillStyle='#000';mx.fillRect(0,0,W,H);mx.globalAlpha=al;mx.drawImage(layer,0,0);
+          }else if(o.trans==='cross'&&k>0&&p<1){mx.drawImage(prev,0,0);mx.globalAlpha=p;mx.drawImage(layer,0,0)}
+          else if(o.trans==='slide'&&k>0&&p<1){mx.drawImage(prev,0,0);mx.drawImage(layer,Math.round(W*(1-p)),0)}
+          else mx.drawImage(layer,0,0);
+          mx.globalAlpha=1;
+          const frame=new VideoFrame(main,{timestamp:Math.round(n*1e6/fps),duration:Math.round(1e6/fps)});
+          enc.encode(frame,{keyFrame:n%(fps*2)===0});frame.close();n++;
+          if(n===1){const t=document.createElement('canvas');t.width=t.height=108;const s=Math.min(W,H);t.getContext('2d').drawImage(main,(W-s)/2,(H-s)/2,s,s,0,0,108,108);thumbURL=t.toDataURL('image/jpeg',.7)}
+          await waitQueue(enc,4,state);if(err)throw err;
+          if(n%10===0){onProgress(Math.min(.9,n/all*.9));await sleep(0)}
+        }
+        px.drawImage(layer,0,0);
+      }finally{cur?.close();nxt?.close();await it.return()}
+    }
+    await enc.flush();if(err)throw err;
+  }finally{if(enc.state!=='closed')enc.close()}
+  const tracks=[{type:'video',w:W,h:H,scale:fps*1000,samples:vs,entry:videoEntry(cfg.codec,W,H,desc)}];
+  const useOrig=o.orig&&list.some(c=>c.info.audio?.isAAC);
+  if(useOrig||o.music){
+    const len=Math.round(n/fps*SR),mix=[new Float32Array(len),new Float32Array(len)];
+    let at=0;
+    for(const c of list){
+      const d=Math.max(1,Math.round(clipDur(c)*fps))/fps;
+      if(useOrig){try{await mixClipAudio(c,at,d,mix,state)}catch(e){if(e.name==='AbortError')throw e;throw Error(`No pude leer el sonido de "${c.file.name}". Apagá "Sonido de los videos".`)}}
+      at+=d;
+    }
+    onProgress(.93);
+    if(o.music)await mixMusic(o.music,mix,o.mvol);
+    tracks.push(await encodeAudio(mix,store,state));
+  }
+  onProgress(1);
+  return{blob:writeMp4(tracks,store,false),w:W,h:H,thumb:thumbURL};
+}
+
+/* ----- interfaz del editor ----- */
+$('bEditor').onclick=()=>{show('movie');drawEditor()};
+$('addBtn').onclick=$('addFirst').onclick=()=>$('fClips').click();
+$('fClips').onchange=e=>{const l=[...e.target.files];e.target.value='';addClips(l)};
+$('tIn').oninput=e=>{const c=clips[sel];c.start=Math.max(0,Math.min(+e.target.value,c.end-.2));$('cv').currentTime=c.start;drawEditor()};
+$('tOut').oninput=e=>{const c=clips[sel];c.end=Math.min(c.dur,Math.max(+e.target.value,c.start+.2));$('cv').currentTime=c.end;drawEditor()};
+$('split').onclick=()=>{
+  const c=clips[sel],t=$('cv').currentTime;
+  if(t<c.start+.2||t>c.end-.2)return toast('Reproducí y pausá en el punto donde querés cortar, dentro del tramo elegido.');
+  clips.splice(sel+1,0,{...c,id:++uid,start:t});c.end=t;drawEditor();
+};
+$('dup').onclick=()=>{clips.splice(sel+1,0,{...clips[sel],id:++uid});sel++;drawEditor()};
+$('del').onclick=()=>{clips.splice(sel,1);sel=Math.min(sel,clips.length-1);$('cv').dataset.id='';$('cv').pause();drawEditor()};
+const move=d=>{const j=sel+d;if(j<0||j>=clips.length)return;[clips[sel],clips[j]]=[clips[j],clips[sel]];sel=j;drawEditor()};
+$('left').onclick=()=>move(-1);$('right').onclick=()=>move(1);
+$('speeds').onclick=e=>{const b=e.target.closest('button');if(!b)return;clips[sel].speed=+b.dataset.v;drawEditor()};
+document.querySelectorAll('[data-m]').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;M[g.dataset.m]=v==='true'?true:v==='false'?false:isNaN(+v)||g.dataset.m==='size'?v:+v;drawEditor()});
+$('bMusic').onclick=()=>$('fMusic').click();
+$('fMusic').onchange=e=>{music=e.target.files[0]||music;e.target.value='';drawEditor()};
+$('noMusic').onclick=()=>{music=null;drawEditor()};
+$('mvol').oninput=e=>M.mvol=e.target.value/100;
+$('export').onclick=async()=>{
+  if(busy||!clips.length)return;busy=true;abort=new AbortController();$('cv').pause();
+  $('work').hidden=false;$('pct').textContent='0%';$('fill').style.width='0';$('eta').textContent='Calculando tiempo…';
+  let lock=null;try{lock=await navigator.wakeLock?.request('screen')}catch(e){}
+  const t0=performance.now();
+  try{
+    const list=clips.map(c=>({...c}));
+    const r=await renderMovie(list,{...M,music},p=>{
+      $('pct').textContent=Math.floor(p*100)+'%';$('fill').style.width=p*100+'%';
+      const el=(performance.now()-t0)/1000;if(p>.03&&el>2)$('eta').textContent='Faltan aprox. '+clock(el*(1-p)/p);
+    },abort.signal);
+    const before=[...new Set(list.map(c=>c.file))].reduce((s,f)=>s+f.size,0);
+    const item={id:Date.now(),name:`edicion_${new Date().toISOString().slice(11,19).replace(/:/g,'')}_${r.w}x${r.h}.mp4`,blob:r.blob,w:r.w,h:r.h,before,after:r.blob.size,thumb:r.thumb};
+    openResult(item);
+    try{await save(item)}catch(e){toast('El video está listo, pero no entró en el historial. Descargalo ahora.')}
+  }catch(e){if(e.name!=='AbortError'){console.error(e);toast(e.message||'No se pudo crear el video.')}}
+  finally{busy=false;$('work').hidden=true;lock?.release()}
+};
 refresh();renderHist();
 </script>
 </body>
