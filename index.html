@@ -105,6 +105,14 @@ h1 small{display:block;font-size:12px;font-weight:400;color:var(--mut);letter-sp
 .lock{text-align:center;margin-top:20px}.lock svg{vertical-align:-2px}
 #pmenu{position:fixed;inset:0;z-index:20;background:#000a;display:flex;align-items:flex-end}#pmenu[hidden]{display:none}
 #pmenu>div{width:100%;background:var(--bg);border-radius:20px 20px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom))}#pmenu b{display:block;margin-bottom:12px}#pmenu button{margin-bottom:8px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.musrow.mus{position:relative;height:40px;flex:0 0 auto;background:none;padding:0;border-radius:0}
+.seg{position:absolute;top:0;bottom:0;background:#14606b;color:#d5f7ff;border-radius:6px;font-size:12px;line-height:40px;padding:0 8px;white-space:nowrap;overflow:hidden;touch-action:pan-x;border:1px solid #2aa5b8}
+.seg.on{border:2px solid #fff;touch-action:none;overflow:visible;z-index:2}.seg span{display:block;overflow:hidden;text-overflow:ellipsis}
+.seg b{position:absolute;top:-2px;bottom:-2px;width:22px;background:#fff;color:#000;text-align:center;touch-action:none;font-weight:900}.seg b.l{left:-22px;border-radius:6px 0 0 6px}.seg b.r{right:-22px;border-radius:0 6px 6px 0}
+.seg svg.f{position:absolute;top:0;bottom:0;height:100%;pointer-events:none}
+#muteAll{position:sticky;left:8px;z-index:6;margin-left:auto;margin-right:36px;width:52px;height:52px;min-height:52px;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;line-height:1.1}
+.row2 .pad.sp{display:flex;align-items:center}.clip .mu{position:absolute;right:4px;top:4px;background:#000b;border-radius:5px;padding:1px 3px;line-height:0}
 </style>
 </head>
 <body>
@@ -116,7 +124,7 @@ h1 small{display:block;font-size:12px;font-weight:400;color:var(--mut);letter-sp
   <h2 id="pTitle" hidden>Mis proyectos</h2><div id="projs"></div>
   <h2 id="hTitle" hidden>Recientes</h2><div id="hist"></div>
   <button class="wide" id="bClear" hidden>Borrar historial</button>
-  <p class="note lock"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Tus videos no salen del celular · v16</p>
+  <p class="note lock"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Tus videos no salen del celular · v17</p>
   <div id="pmenu" hidden><div><b id="pmName"></b><button class="wide" id="pmRen">Cambiar nombre</button><button class="wide" id="pmDel">Borrar proyecto</button><button class="wide" id="pmNo">Cancelar</button></div></div>
   <input type="file" id="fGal" accept="video/mp4,video/quicktime" hidden>
 </section>
@@ -156,8 +164,8 @@ h1 small{display:block;font-size:12px;font-weight:400;color:var(--mut);letter-sp
   <div class="ctrl"><button id="play">▶</button><span id="time"></span><i></i><button id="undo" aria-label="Deshacer" disabled>↶</button><button id="redo" aria-label="Rehacer" disabled>↷</button></div>
   <div class="tlwrap"><div id="loupe" hidden><canvas></canvas><span></span></div><div id="tl"></div><div class="head"></div></div>
   <div id="tools">
-    <button data-g="edit"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.5 15.5M14.5 14.5 20 20M8.5 8.5 12 12"/></svg></span>Editar</button><button data-g="audio"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>Audio</button><button data-t="text"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></span>Texto</button><button data-g="fx"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 17v4M17 19h4"/></svg></span>Efectos</button><button data-g="set"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>Ajustes</button><button data-t="back" class="tback" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></span>Volver</button><button data-t="split" data-in="edit" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 7H4v10h4M16 7h4v10h-4"/></svg></span>Dividir</button><button data-t="speed" data-in="edit" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/></svg></span>Velocidad</button><button data-t="copy" data-in="edit" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></span>Copiar</button><button data-t="del" data-in="edit" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></span>Borrar</button><button data-t="left" data-in="edit" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></span>Mover</button><button data-t="right" data-in="edit" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>Mover</button><button data-t="music" data-in="audio" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>Música</button><button data-t="sound" data-in="audio" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></span>Sonido</button><button data-t="trans" data-in="fx" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v14l9-7zM21 5v14l-9-7z"/></svg></span>Transición</button><button data-t="filter" data-in="fx" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><circle cx="8" cy="15" r="6"/><circle cx="16" cy="15" r="6"/></svg></span>Filtros</button><button data-t="fluid" data-in="set" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 9-12h-6z"/></svg></span>Fluido</button><button data-t="format" data-in="set" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M17 10v4"/></svg></span>Formato</button><button data-t="crop" data-in="set" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15"/></svg></span>Encuadre</button><button data-t="mark" data-in="set" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg></span>Marca</button><button data-t="photo" data-in="set" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg></span>Foto</button><button data-t="new" data-in="set" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg></span>Nuevo</button>
-  </div>
+    <button data-g="edit"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4 8.5 15.5M14.5 14.5 20 20M8.5 8.5 12 12"/></svg></span>Editar</button><button data-g="audio"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>Audio</button><button data-t="text"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6V4h14v2M12 4v16M9 20h6"/></svg></span>Texto</button><button data-g="fx"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM19 17v4M17 19h4"/></svg></span>Efectos</button><button data-g="set"><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span>Ajustes</button><button data-t="back" class="tback" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></span>Volver</button><button data-t="split" data-in="edit" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 7H4v10h4M16 7h4v10h-4"/></svg></span>Dividir</button><button data-t="mute" data-in="edit" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></span>Silenciar</button><button data-t="speed" data-in="edit" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 18a9 9 0 1 1 16 0M12 14l4-5"/></svg></span>Velocidad</button><button data-t="copy" data-in="edit" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></svg></span>Copiar</button><button data-t="del" data-in="edit" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></span>Borrar</button><button data-t="left" data-in="edit" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11 6l-6 6 6 6"/></svg></span>Mover</button><button data-t="right" data-in="edit" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></span>Mover</button><button data-t="music" data-in="audio" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>Música</button><button data-t="sound" data-in="audio" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg></span>Sonido</button><button data-t="trans" data-in="fx" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5v14l9-7zM21 5v14l-9-7z"/></svg></span>Transición</button><button data-t="filter" data-in="fx" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="9" r="6"/><circle cx="8" cy="15" r="6"/><circle cx="16" cy="15" r="6"/></svg></span>Filtros</button><button data-t="fluid" data-in="set" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3 5 14h6l-1 7 9-12h-6z"/></svg></span>Fluido</button><button data-t="format" data-in="set" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10v4M17 10v4"/></svg></span>Formato</button><button data-t="crop" data-in="set" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2v15h15M2 7h15v15"/></svg></span>Encuadre</button><button data-t="mark" data-in="set" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z"/></svg></span>Marca</button><button data-t="photo" data-in="set" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.500"/></svg></span>Foto</button><button data-t="new" data-in="set" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg></span>Nuevo</button>
+  <button data-t="msplit" data-in="mus" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M8 7H4v10h4M16 7h4v10h-4"/></svg></span>Dividir</button><button data-t="mfade" data-in="mus" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 19h18M3 19 12 6h9"/></svg></span>Entrada y salida</button><button data-t="mdel" data-in="mus" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v5M14 11v5"/></svg></span>Borrar</button><button data-t="msong" data-in="mus" hidden><span><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></span>Canción</button></div>
   <div id="sheet" hidden>
     <div data-s="speed"><h2>Velocidad del clip</h2><div class="g g3" id="speeds"><button data-v="0.25">0.25×</button><button data-v="0.5">0.5×</button><button data-v="1">Normal</button><button data-v="1.5">1.5×</button><button data-v="2">2×</button><button data-v="4">4×</button></div></div>
     <div data-s="trans"><h2>Transición en este corte</h2><div id="trs"><button data-v="none"><span>🚫</span>Ninguna</button><button data-v="cross"><span>🌫️</span>Disolver</button><button data-v="black"><span>⬛</span>Negro</button><button data-v="white"><span>⚡</span>Flash</button><button data-v="left"><span>⬅️</span>Deslizar izq.</button><button data-v="right"><span>➡️</span>Deslizar der.</button><button data-v="up"><span>⬆️</span>Subir</button><button data-v="push"><span>⏩</span>Empujar</button><button data-v="zoomin"><span>🔍</span>Acercar</button><button data-v="zoomout"><span>🔎</span>Alejar</button><button data-v="wipe"><span>🧹</span>Barrido</button><button data-v="circle"><span>⭕</span>Círculo</button><button data-v="blur"><span>💧</span>Desenfoque</button><button data-v="spin"><span>🌀</span>Girar</button><button data-v="glitch"><span>⚡</span>Fallo</button></div><button class="wide" id="trAll">Aplicar a todos los cortes</button></div>
@@ -173,7 +181,8 @@ h1 small{display:block;font-size:12px;font-weight:400;color:var(--mut);letter-sp
     <div data-s="crop"><h2>Qué parte se ve (este clip)</h2><input type="range" id="cpos" min="0" max="100" value="50"><p class="note">Izquierda ⟵ ⟶ Derecha. Sirve al pasar un video horizontal a vertical, con «Recortar».</p><button class="wide" id="cposAll" style="margin-bottom:8px">Aplicar a todos los clips</button></div>
     <div data-s="photo"><h2>Foto del video</h2><img id="shot" alt="Foto del video"><div class="g" style="margin-bottom:8px"><button id="shotSave">⬇️ Guardar</button><button id="shotShare">📤 Compartir</button></div></div>
     <div data-s="fluid"><h2>Modo fluido (opcional)</h2><div class="g" id="fluidSel"><button data-v="1">Activado</button><button data-v="0">Desactivado</button></div><p class="note">Crea una copia liviana de cada video pesado para que cortar y darle play sea más suave. Tarda un rato la primera vez y ocupa algo más de espacio. Al exportar se usan tus videos originales.</p></div>
-    <div data-s="music"><h2>Música</h2><p class="note" id="musicName"></p><div class="g"><button id="bMusic">🎵 Elegir música</button><button id="noMusic">Quitar música</button></div><h2>Volumen</h2><input type="range" id="mvol" min="0" max="100" value="80"><h2 id="mstartL">La canción empieza en 0:00</h2><input type="range" id="mstart" min="0" max="0" value="0"><h2>Fundido</h2><div class="g"><button id="fin">Entrada suave</button><button id="fout">Salida suave</button></div><p class="note">Arrastrá los bordes blancos de la barra de música para elegir dónde empieza y termina.</p></div>
+    <div data-s="fade"><h2>Entrada suave (de despacio a fuerte)</h2><div class="g g4" id="finSel"><button data-v="0">No</button><button data-v="1">1 s</button><button data-v="2">2 s</button><button data-v="4">4 s</button></div><h2>Salida suave (se va apagando)</h2><div class="g g4" id="foutSel"><button data-v="0">No</button><button data-v="1">1 s</button><button data-v="2">2 s</button><button data-v="4">4 s</button></div></div>
+    <div data-s="music"><h2>Música</h2><p class="note" id="musicName"></p><div class="g"><button id="bMusic">🎵 Elegir música</button><button id="noMusic">Quitar música</button></div><h2>Volumen</h2><input type="range" id="mvol" min="0" max="100" value="80"><h2 id="mstartL">La canción empieza en 0:00</h2><input type="range" id="mstart" min="0" max="0" value="0"><p class="note">En la línea de tiempo: tocá la música para moverla, cortarla o estirarla. Tocala dos veces para la entrada y la salida suave.</p></div>
     <div data-s="sound"><h2>Sonido de los videos</h2><div class="g" data-m="orig"><button data-v="true">Mantener</button><button data-v="false">Silenciar</button></div></div>
     <div data-s="format"><h2>Calidad al guardar</h2><div class="g" data-m="res"><button data-v="720">720p</button><button data-v="1080">1080p Full HD</button><button data-v="1520">2.7K</button><button data-v="2160">4K</button></div><p class="note" id="qinfo"></p><h2>Forma</h2><div class="g" data-m="size"><button data-v="v">Vertical</button><button data-v="h">Horizontal</button></div><h2>Si no entra justo</h2><div class="g" data-m="crop"><button data-v="true">Recortar</button><button data-v="false">Fondo borroso</button></div><h2>FPS y calidad</h2><div class="g" data-m="fps"><button data-v="30">30 FPS</button><button data-v="60">60 FPS</button></div><div class="g g3" data-m="mbps" style="margin-top:8px"><button data-v="8">Media</button><button data-v="12">Alta</button><button data-v="18">Máxima</button></div></div>
     <button class="main wide" id="ok">Listo</button>
@@ -684,7 +693,7 @@ addEventListener('beforeunload',e=>{if(busy)e.preventDefault()});
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 /* ===== EDITOR: unir, cortar, velocidad, transiciones y música ===== */
 const clips=[];let sel=-1,music=null,uid=0;
-const M={size:'v',res:1080,fps:30,mbps:12,crop:true,orig:true,mvol:.8,mstart:0,mbeg:0,mend:null,fin:true,fout:true,filter:'none',wm:false,corner:'br',wmName:''};
+const M={size:'v',segs:[],res:1080,fps:30,mbps:12,crop:true,orig:true,mvol:.8,mstart:0,mbeg:0,mend:null,fin:true,fout:true,filter:'none',wm:false,corner:'br',wmName:''};
 let texts=[];
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const SR=48000;
@@ -746,20 +755,24 @@ async function mixClipAudio(c,at,len,mix,state){
     if(err)throw err;
   }finally{if(dec.state!=='closed')dec.close()}
 }
-/* volumen de la música en el segundo T del video (0 = no suena) */
-function musicGain(T,total,o){
-  const beg=o.mbeg||0,end=Math.min(total,o.mend??total);if(T<beg||T>=end)return 0;
-  let g=1;if(o.fin)g=Math.min(g,(T-beg)/1.5);if(o.fout)g=Math.min(g,(end-T)/2);
+/* la música va en tramos: {at: segundo del video, len: duración (null = hasta el final), off: segundo de la canción, fin, fout} */
+const segEnd=(q,total)=>Math.min(total,q.len==null?total:q.at+q.len);
+function segGain(T,total,q){
+  const end=segEnd(q,total);if(T<q.at||T>=end)return 0;
+  let g=1;if(q.fin)g=Math.min(g,(T-q.at)/q.fin);if(q.fout)g=Math.min(g,(end-T)/q.fout);
   return Math.max(0,g);
 }
 async function mixMusic(file,mix,o,total){
   let buf;
   try{buf=await new OfflineAudioContext(2,1,SR).decodeAudioData(await file.arrayBuffer())}
   catch(e){throw Error('No pude leer esa música. Probá con un MP3 o M4A.')}
-  const n=mix[0].length,off=Math.round(((o.mstart||0)-(o.mbeg||0))*SR);
+  const n=mix[0].length;
   for(let k=0;k<2;k++){
     const x=buf.getChannelData(Math.min(k,buf.numberOfChannels-1));
-    for(let j=0;j<n;j++){const g=musicGain(j/SR,total,o);if(g)mix[k][j]+=x[(j+off)%x.length]*o.mvol*g}
+    for(const q of o.segs||[]){
+      const a=Math.max(0,Math.round(q.at*SR)),b=Math.min(n,Math.round(segEnd(q,total)*SR)),d=Math.round((q.off-q.at)*SR);
+      for(let j=a;j<b;j++){const g=segGain(j/SR,total,q);if(g)mix[k][j]+=x[(j+d)%x.length]*o.mvol*g}
+    }
   }
 }
 async function encodeAudio(mix,store,state){
@@ -895,13 +908,13 @@ async function renderMovie(list,o,onProgress,signal){
     await enc.flush();if(err)throw err;
   }finally{if(enc.state!=='closed')enc.close()}
   const tracks=[{type:'video',w:W,h:H,scale:fps*1000,samples:vs,entry:videoEntry(cfg.codec,W,H,desc)}];
-  const useOrig=o.orig&&list.some(c=>c.info.audio?.isAAC);
+  const useOrig=o.orig&&list.some(c=>!c.mute&&c.info.audio?.isAAC);
   if(useOrig||o.music){
     const len=Math.round(n/fps*SR),mix=[new Float32Array(len),new Float32Array(len)];
     let at=0;
     for(const c of list){
       const d=Math.max(1,Math.round(clipDur(c)*fps))/fps;
-      if(useOrig){try{await mixClipAudio(c,at,d,mix,state)}catch(e){if(e.name==='AbortError')throw e;throw Error(`No pude leer el sonido de "${c.file.name}". Apagá "Sonido de los videos".`)}}
+      if(useOrig&&!c.mute){try{await mixClipAudio(c,at,d,mix,state)}catch(e){if(e.name==='AbortError')throw e;throw Error(`No pude leer el sonido de "${c.file.name}". Apagá "Sonido de los videos".`)}}
       at+=d;
     }
     onProgress(.93);
@@ -940,7 +953,7 @@ async function prepareProxies(){
       const c=todo[k],t0=performance.now();
       $('wtitle').textContent=`Preparando modo fluido (${k+1} de ${todo.length})`;$('pct').textContent='0%';$('fill').style.width='0';$('eta').textContent='Calculando tiempo…';
       const o={...DEF,dims:proxyDims(c),bps:2500000,gop:15,fps:30,crop:false,orig:true,music:null,texts:[],wm:false,filter:'none'};
-      const list=[{...c,start:0,end:c.dur,speed:1,trans:'none',pos:.5}];
+      const list=[{...c,start:0,end:c.dur,speed:1,trans:'none',pos:.5,mute:false}];
       const prog=p=>{$('pct').textContent=Math.floor(p*100)+'%';$('fill').style.width=p*100+'%';const el=(performance.now()-t0)/1000;if(p>.03&&el>2)$('eta').textContent='Faltan aprox. '+clock(el*(1-p)/p)};
       let r;
       try{r=await renderMovie(list,o,prog,abort.signal)}
@@ -961,7 +974,7 @@ $('fluidSel').onclick=async e=>{
 };
 function showAt(i,t,andPlay){
   const c=clips[i];if(!c)return;cur=i;look();
-  const go=()=>{loading=false;cv.playbackRate=c.speed;cv.muted=!M.orig;
+  const go=()=>{loading=false;cv.playbackRate=c.speed;cv.muted=!M.orig||!!c.mute;
     if(!(andPlay&&Math.abs(cv.currentTime-t)<.15))cv.currentTime=t;   // corte seguido del mismo video: no frena
     if(andPlay&&playing)cv.play().catch(pause)};
   if(andPlay)pendingSeek=null;
@@ -1057,9 +1070,9 @@ function loupeExact(){if(loupe&&!$('loupe').hidden&&cv.dataset.src===vsrc(loupe)
 function hideLoupe(){$('loupe').hidden=true;loupe=null}
 
 /* deshacer / rehacer */
-const undoS=[],redoS=[];let lastS={clips:[],music:null,texts:[],ma:[0,null,0]};
-const snapS=()=>({clips:clips.map(c=>({...c})),music,texts:texts.map(t=>({...t})),ma:[M.mbeg,M.mend,M.mstart]});
-const keyS=a=>JSON.stringify([a.clips.map(c=>[c.id,c.start,c.end,c.speed,c.trans||'none',c.pos??.5]),a.texts,a.ma,a.music?a.music.name+a.music.size:'']);
+const undoS=[],redoS=[];let lastS={clips:[],music:null,texts:[],ma:[]};
+const snapS=()=>({clips:clips.map(c=>({...c})),music,texts:texts.map(t=>({...t})),ma:M.segs.map(q=>({...q}))});
+const keyS=a=>JSON.stringify([a.clips.map(c=>[c.id,c.start,c.end,c.speed,c.trans||'none',c.pos??.5,!!c.mute]),a.texts,a.ma,a.music?a.music.name+a.music.size:'']);
 function commit(){
   const a=snapS();
   if(keyS(a)!==keyS(lastS)){undoS.push(lastS);if(undoS.length>60)undoS.shift();redoS.length=0;lastS=a}
@@ -1070,7 +1083,7 @@ function stepS(from,to){
   const T=now();to.push(snapS());const a=from.pop();
   clips.splice(0,clips.length,...a.clips.map(c=>({...c})));
   if(music!==a.music){music=a.music;if(bgm.src)URL.revokeObjectURL(bgm.src);if(music)bgm.src=URL.createObjectURL(music);else bgm.removeAttribute('src')}
-  texts=a.texts.map(t=>({...t}));[M.mbeg,M.mend,M.mstart]=a.ma;
+  texts=a.texts.map(t=>({...t}));M.segs=a.ma.map(q=>({...q}));msel=-1;
   lastS=snapS();sel=-1;drawEditor(T);
 }
 $('undo').onclick=()=>stepS(undoS,redoS);
@@ -1145,35 +1158,107 @@ tl.addEventListener('touchmove',e=>{
 const endPinch=e=>{if(pinch&&e.touches.length<2){const T=pinch.T;pinch=null;dragging=false;drawEditor(T)}};
 tl.addEventListener('touchend',endPinch);tl.addEventListener('touchcancel',endPinch);
 /* al agregar videos, achica la línea de tiempo para que los largos se puedan manejar */
-function paintMus(el){
-  const total=totalDur();
-  if(!music||!total){el.style.margin='0';el.style.width=Math.max(150,total*PXS)+'px';return}
-  const end=Math.min(total,M.mend??total),w=Math.max(60,(end-M.mbeg)*PXS);
-  el.style.width=w+'px';el.style.marginLeft=M.mbeg*PXS+'px';el.style.marginRight=Math.max(0,(total-M.mbeg)*PXS-w)+'px';
+let msel=-1,lastTap={i:-1,t:0};
+function paintMus(row){
+  const total=totalDur();row.style.width=Math.max(150,total*PXS)+'px';
+  for(const el of row.querySelectorAll('.seg')){
+    const q=M.segs[+el.dataset.i],w=Math.max(30,(segEnd(q,total)-q.at)*PXS);
+    el.style.left=q.at*PXS+'px';el.style.width=w+'px';
+    el.querySelectorAll('svg.f').forEach(x=>x.remove());
+    for(const [sec,left] of[[q.fin,true],[q.fout,false]])if(sec){   // rampita que muestra el fundido
+      const fw=Math.min(w,sec*PXS),v=document.createElementNS('http://www.w3.org/2000/svg','svg');v.setAttribute('class','f');v.setAttribute('viewBox','0 0 10 10');v.setAttribute('preserveAspectRatio','none');
+      v.style.width=fw+'px';v.style[left?'left':'right']='0';v.innerHTML=`<path d="${left?'M0 0H10L0 10Z':'M0 0H10V10Z'}" fill="#0009"/>`;el.prepend(v);
+    }
+  }
 }
-function musHandle(side,el){
-  const h=document.createElement('b');h.className=side;h.textContent='❘';h.onclick=e=>e.stopPropagation();
-  h.onpointerdown=e=>{
-    e.preventDefault();e.stopPropagation();pause();dragging=true;h.setPointerCapture(e.pointerId);
-    const x0=e.clientX,sc0=tl.scrollLeft,total=totalDur(),b0=M.mbeg,e0=Math.min(total,M.mend??total),s0=M.mstart;let x=x0,moved=false;
-    const apply=()=>{
-      const d=(x-x0+tl.scrollLeft-sc0)/PXS;
-      if(side==='l'){M.mbeg=Math.max(0,Math.min(b0+d,e0-1));M.mstart=Math.max(0,s0+M.mbeg-b0)}
-      else{const v=Math.min(total,Math.max(e0+d,M.mbeg+1));M.mend=v>=total-.15?null:v}
-      paintMus(el);$('time').textContent=`Música: de ${fmt(M.mbeg)} a ${fmt(Math.min(total,M.mend??total))}`;
-    };
-    const auto=setInterval(()=>{if(!moved)return;const v=x>innerWidth-44?7:x<44?-7:0,before=tl.scrollLeft;if(v){tl.scrollLeft+=v;if(tl.scrollLeft!==before)apply()}},30);
-    h.onpointermove=m=>{x=m.clientX;if(Math.abs(x-x0)>3)moved=true;if(moved)apply()};
-    h.onpointerup=h.onpointercancel=()=>{clearInterval(auto);h.onpointermove=h.onpointerup=h.onpointercancel=null;dragging=false;drawEditor()};
+/* arrastre: 'm' mueve el tramo, 'l' y 'r' lo recortan */
+function segDrag(e,i,mode,el,row){
+  e.preventDefault();e.stopPropagation();pause();dragging=true;el.setPointerCapture(e.pointerId);
+  const q=M.segs[i],total=totalDur(),x0=e.clientX,sc0=tl.scrollLeft,at0=q.at,end0=segEnd(q,total),len0=end0-at0,off0=q.off;
+  const lo=Math.max(0,...M.segs.filter((o,j)=>j!==i&&o.at<at0).map(o=>segEnd(o,total))),hi=Math.min(total,...M.segs.filter((o,j)=>j!==i&&o.at>at0).map(o=>o.at));
+  let x=x0,moved=false,cq=q;
+  const apply=()=>{
+    const d=(x-x0+tl.scrollLeft-sc0)/PXS;cq={...q};
+    if(mode==='l'){cq.at=Math.max(lo,Math.max(at0-off0,Math.min(at0+d,end0-.5)));cq.off=off0+cq.at-at0;cq.len=q.len==null?null:end0-cq.at}
+    else if(mode==='r'){const v=Math.min(hi,Math.max(end0+d,at0+.5));cq.len=v>=total-.15?null:v-at0}
+    else{const full=q.len==null?len0:q.len,max=hi<total-.01?hi-full:total-.5;cq.at=Math.max(lo,Math.min(at0+d,max));cq.len=full}
+    M.segs=M.segs.map((o,j)=>j===i?cq:o);paintMus(row);
+    $('time').textContent=`Música: de ${fmt(cq.at)} a ${fmt(segEnd(cq,total))}`;
   };
-  return h;
+  const auto=setInterval(()=>{if(!moved)return;const v=x>innerWidth-44?7:x<44?-7:0,before=tl.scrollLeft;if(v){tl.scrollLeft+=v;if(tl.scrollLeft!==before)apply()}},30);
+  el.onpointermove=m=>{x=m.clientX;if(Math.abs(x-x0)>6)moved=true;if(moved)apply()};
+  el.onpointerup=el.onpointercancel=ev=>{
+    clearInterval(auto);el.onpointermove=el.onpointerup=el.onpointercancel=null;dragging=false;
+    if(moved)drawEditor();
+    else if(ev.type==='pointerup')tapSeg(i);else drawEditor();
+  };
 }
+function tapSeg(i){
+  const dbl=lastTap.i===i&&performance.now()-lastTap.t<450;lastTap={i,t:performance.now()};
+  msel=i;sel=-1;pause();setGroup('mus');drawEditor();
+  if(dbl){lastTap.t=0;setTimeout(()=>openSheet('fade'),380)}   // espera para que el toque no caiga en el panel
+}
+function musicRow(){
+  const has=clips.length>0;
+  if(!music||!has){const m=document.createElement('div');m.className='mus';m.textContent=music?'🎵 '+music.name:'＋ Agregar música';m.style.width=Math.max(150,totalDur()*PXS)+'px';m.onclick=()=>openSheet('music');return m}
+  const row=document.createElement('div');row.className='musrow mus';
+  M.segs.forEach((q,i)=>{
+    const el=document.createElement('div');el.className='seg'+(i===msel?' on':'');el.dataset.i=i;
+    const t=document.createElement('span');t.textContent='🎵 '+music.name;el.append(t);
+    if(i===msel){
+      for(const side of['l','r']){const h=document.createElement('b');h.className=side;h.textContent='❘';h.onpointerdown=e=>segDrag(e,i,side,h,row);h.onclick=e=>e.stopPropagation();el.append(h)}
+      el.onpointerdown=e=>segDrag(e,i,'m',el,row);
+    }else el.onclick=()=>tapSeg(i);
+    row.append(el);
+  });
+  paintMus(row);return row;
+}
+/* tramo elegido o el que está bajo la línea */
+function curSeg(){
+  if(msel>=0&&M.segs[msel])return msel;const T=now(),total=totalDur();
+  return M.segs.findIndex(q=>T>=q.at&&T<segEnd(q,total));
+}
+function splitMusic(){
+  const T=now(),total=totalDur(),i=M.segs.findIndex(q=>T>q.at+.3&&T<segEnd(q,total)-.3);
+  if(i<0)return toast('Poné la línea blanca sobre la música, donde quieras cortarla.');
+  const q=M.segs[i];pause();
+  M.segs=[...M.segs.slice(0,i),{...q,len:T-q.at,fout:0},{...q,at:T,len:q.len==null?null:q.at+q.len-T,off:q.off+T-q.at,fin:0},...M.segs.slice(i+1)];
+  msel=i+1;drawEditor();toast('Música dividida en dos.');
+}
+function deleteSeg(){
+  const i=curSeg();if(i<0)return toast('Tocá el pedazo de música que querés borrar.');
+  pause();M.segs=M.segs.filter((q,j)=>j!==i);msel=-1;
+  if(!M.segs.length){music=null;bgm.removeAttribute('src');setGroup('audio')}
+  drawEditor();
+}
+for(const [id,key] of[['finSel','fin'],['foutSel','fout']])$(id).onclick=e=>{
+  const b=e.target.closest('button'),i=curSeg();if(!b||i<0)return;
+  M.segs=M.segs.map((q,j)=>j===i?{...q,[key]:+b.dataset.v}:q);drawEditor();syncSheet();
+};
+let segPlaying=-1;
 function bgmSync(){
   if(!playing||!music)return;
-  const g=musicGain(now(),totalDur(),M);
-  if(g<=0&&!(now()>=M.mbeg&&now()<M.mbeg+1.5)){if(!bgm.paused)bgm.pause();return}
-  bgm.volume=Math.min(1,M.mvol*g);
-  if(bgm.paused){bgm.currentTime=bgm.duration?(M.mstart+now()-M.mbeg)%bgm.duration:0;bgm.play().catch(()=>{})}
+  const T=now(),total=totalDur(),i=M.segs.findIndex(q=>T>=q.at&&T<segEnd(q,total));
+  if(i<0){if(!bgm.paused)bgm.pause();segPlaying=-1;return}
+  const q=M.segs[i];bgm.volume=Math.min(1,M.mvol*segGain(T,total,q));
+  if(bgm.paused||segPlaying!==i){segPlaying=i;bgm.currentTime=bgm.duration?(q.off+T-q.at)%bgm.duration:0;bgm.play().catch(()=>{})}
+}
+
+/* silenciar el sonido de los videos */
+const hasSound=c=>!!c.info.audio;
+function toggleMute(all){
+  if(!clips.length)return;pause();
+  const i=all&&sel<0?-1:target(),list=(i<0?clips:[clips[i]]).filter(hasSound);
+  if(!list.length)return toast(i<0?'Estos videos no tienen sonido.':'Este video no tiene sonido.');
+  const mute=list.some(c=>!c.mute),ids=new Set(list.map(c=>c.id));
+  clips.forEach((c,j)=>{if(ids.has(c.id))clips[j]={...c,mute}});
+  drawEditor();toast(mute?(i<0?'Silencié todos los videos.':'Silencié este video.'):(i<0?'Volvió el sonido de los videos.':'Volvió el sonido de este video.'));
+  if(!M.orig&&!mute)toast('El sonido de los videos está apagado en Audio → Sonido.');
+}
+const SPK_ON=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>`,SPK_OFF=`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></svg>`;
+function paintMute(){
+  const i=clips.length?target():-1,c=clips[i],b=$('tools').querySelector('[data-t=mute]');
+  if(!b)return;b.innerHTML=`<span>${c&&(c.mute||!hasSound(c))?SPK_OFF:SPK_ON}</span>${c&&!hasSound(c)?'Sin sonido':c?.mute?'Activar sonido':'Silenciar'}`;
 }
 function fitZoom(){PXS=Math.max(6,Math.min(44,3*innerWidth/Math.max(1,totalDur())))}
 
@@ -1192,11 +1277,11 @@ function paintTools(){
 function setGroup(g){if(g===group)return;group=g;paintTools()}
 /* tocar la parte oscura suelta el clip elegido */
 let freeTap=false;
-const darkAt=el=>!!el.closest('#tl,#stage')&&!el.closest('.clip,.tr,.plus,.mus');
+const darkAt=el=>!!el.closest('#tl,#stage')&&!el.closest('.clip,.tr,.plus,.seg,#muteAll,div.mus:not(.musrow)');
 $('movie').addEventListener('pointerdown',e=>{freeTap=darkAt(e.target)},true);
 $('movie').addEventListener('click',e=>{
-  if(!freeTap||!darkAt(e.target)||sel<0)return;
-  freeTap=false;pause();sel=-1;drawEditor();
+  if(!freeTap||!darkAt(e.target)||(sel<0&&msel<0))return;
+  freeTap=false;pause();sel=-1;msel=-1;drawEditor();
 });
 function drawEditor(at){
   const T=at??now(),has=clips.length>0;
@@ -1207,24 +1292,30 @@ function drawEditor(at){
   const items=clips.map((c,i)=>{
     const el=document.createElement('div');el.className='clip'+(i===sel?' on':'');
     el.innerHTML='<div class="strip"></div><em></em>';
-    el.onclick=()=>{pause();sel=sel===i?-1:i;drawEditor();setGroup(sel>=0?'edit':'')};
+    el.onclick=()=>{pause();sel=sel===i?-1:i;msel=-1;drawEditor();setGroup(sel>=0?'edit':'')};
     if(i===sel)el.append(handle('l',c,el),handle('r',c,el));
     strip(el,c);
+    if(c.mute){const m=document.createElement('span');m.className='mu';m.innerHTML=SPK_OFF.replace(/(width|height)="24"/g,'$1="13"');el.append(m)}
     if(i>0){const t=document.createElement('button');const on=(c.trans||'none')!=='none';t.className='tr'+(on?' on':'');t.textContent=on?'◆':'✨';t.setAttribute('aria-label','Transición');t.onclick=e=>{e.stopPropagation();openTrans(i)};el.append(t)}
     return el;
   });
   const add=document.createElement('button');add.className='plus';add.textContent='＋';add.onclick=()=>$('fClips').click();
-  if(M.mbeg>Math.max(0,totalDur()-.5))M.mbeg=0;
-  if(M.mend!==null&&M.mend<M.mbeg+.5)M.mend=null;
-  const mus=document.createElement('div');mus.className='mus';const mt=document.createElement('span');mt.textContent=music?'🎵 '+music.name:'＋ Agregar música';mus.append(mt);mus.onclick=()=>openSheet('music');
-  if(music&&has)mus.append(musHandle('l',mus),musHandle('r',mus));
-  paintMus(mus);
-  const row=document.createElement('div');row.className='row2';row.append(pad(),...items,add,pad());
+  const tot=totalDur();
+  if(has&&M.segs.some(q=>q.at>tot-.5))M.segs=M.segs.map(q=>q.at>tot-.5?{...q,at:Math.max(0,tot-.5)}:q);
+  msel=Math.min(msel,M.segs.length-1);
+  const mus=musicRow();
+  const row=document.createElement('div');row.className='row2';
+  const sp=pad();sp.classList.add('sp');
+  if(clips.some(hasSound)){
+    const off=clips.filter(hasSound).every(c=>c.mute),m=document.createElement('button');m.id='muteAll';
+    m.innerHTML=(off?SPK_OFF:SPK_ON)+(off?'Sin sonido':'Sonido');m.setAttribute('aria-label','Silenciar o activar el sonido de los videos');m.onclick=e=>{e.stopPropagation();toggleMute(true)};sp.append(m);
+  }
+  row.append(sp,...items,add,pad());
   const row2=document.createElement('div');row2.className='row2';row2.append(pad(),mus,pad());
   tl.replaceChildren(row,row2);
   tl.scrollLeft=Math.min(T,totalDur())*PXS;label();
   for(const b of $('tools').children)b.disabled=!has&&!['music','new','back','fluid'].includes(b.dataset.t)&&!['audio','set'].includes(b.dataset.g);
-  look();scheduleSave();
+  look();scheduleSave();paintMute();
   const box=$('screen');box.style.setProperty('--ar',M.size==='v'?9/16:16/9);qualInfo();cv.style.objectFit=M.crop?'cover':'contain';
   if(has&&!playing)showAt(...locate(now()));
   if(!has){cv.removeAttribute('src');cv.dataset.src='';cv.load()}
@@ -1254,7 +1345,9 @@ function openSheet(name){
 }
 function syncSheet(){
   markTrans();
-  $('fin').classList.toggle('on',M.fin);$('fout').classList.toggle('on',M.fout);
+  const sq=M.segs[curSeg()];
+  for(const b of $('finSel').children)b.classList.toggle('on',!!sq&&+b.dataset.v===sq.fin);
+  for(const b of $('foutSel').children)b.classList.toggle('on',!!sq&&+b.dataset.v===sq.fout);
   for(const b of $('fluidSel').children)b.classList.toggle('on',(b.dataset.v==='1')===fluid);
   $('wmName').value=M.wmName;mstartUI();
   if(sel>=0&&clips[sel])$('cpos').value=(clips[sel].pos??.5)*100;
@@ -1268,7 +1361,12 @@ $('ok').onclick=()=>$('sheet').hidden=true;
 $('tools').onclick=e=>{
   const b=e.target.closest('button');if(!b||b.disabled)return;const t=b.dataset.t;
   if(b.dataset.g)return setGroup(b.dataset.g);
-  if(t==='back'){sel=-1;drawEditor();return setGroup('')}
+  if(t==='back'){sel=-1;msel=-1;drawEditor();return setGroup(group==='mus'?'audio':'')}
+  if(t==='mute')return toggleMute(false);
+  if(t==='msplit')return splitMusic();
+  if(t==='mdel')return deleteSeg();
+  if(t==='msong')return openSheet('music');
+  if(t==='mfade'){if(curSeg()<0)return toast('Tocá primero el pedazo de música.');msel=curSeg();drawEditor();return openSheet('fade')}
   if(t==='trans')return openTrans(sel);
   if(['speed','music','sound','format','text','filter','mark','crop','fluid'].includes(t))return openSheet(t);
   if(t==='new')return newProject();
@@ -1302,17 +1400,16 @@ $('closeEd').onclick=()=>{pause();show('home')};
 $('addFirst').onclick=()=>$('fClips').click();
 $('fClips').onchange=e=>{const l=[...e.target.files];e.target.value='';addClips(l)};
 $('bMusic').onclick=()=>$('fMusic').click();
-$('fMusic').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;music=f;if(bgm.src)URL.revokeObjectURL(bgm.src);bgm.src=URL.createObjectURL(f);M.mstart=0;M.mbeg=0;M.mend=null;drawEditor();syncSheet()};
-$('noMusic').onclick=()=>{music=null;drawEditor();syncSheet()};
+$('fMusic').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;music=f;if(bgm.src)URL.revokeObjectURL(bgm.src);bgm.src=URL.createObjectURL(f);M.segs=[{at:0,len:null,off:0,fin:1,fout:2}];msel=-1;drawEditor();syncSheet()};
+$('noMusic').onclick=()=>{M.segs=[];msel=-1;music=null;drawEditor();syncSheet()};
 $('mvol').oninput=e=>{M.mvol=e.target.value/100;bgm.volume=M.mvol;scheduleSave()};
-$('fin').onclick=()=>{M.fin=!M.fin;drawEditor();syncSheet()};$('fout').onclick=()=>{M.fout=!M.fout;drawEditor();syncSheet()};
 function mstartUI(){
-  const r=$('mstart'),d=music&&bgm.duration?Math.floor(bgm.duration-1):0;r.max=Math.max(0,d);r.value=M.mstart;r.disabled=!d;
-  $('mstartL').textContent='La canción empieza en '+clock(M.mstart);
+  const r=$('mstart'),d=music&&bgm.duration?Math.floor(bgm.duration-1):0;r.max=Math.max(0,d);const off=M.segs[0]?.off||0;r.value=off;r.disabled=!d;
+  $('mstartL').textContent='La canción empieza en '+clock(off);
 }
 bgm.onloadedmetadata=()=>{mstartUI()};
-$('mstart').oninput=e=>{M.mstart=+e.target.value;mstartUI()};
-$('mstart').onchange=()=>{scheduleSave();if(music&&bgm.duration){bgm.currentTime=M.mstart;bgm.volume=M.mvol;bgm.play().catch(()=>{});setTimeout(()=>{if(!playing)bgm.pause()},4000)}};
+$('mstart').oninput=e=>{M.segs=M.segs.map((q,j)=>j?q:{...q,off:+e.target.value});mstartUI()};
+$('mstart').onchange=()=>{scheduleSave();if(music&&bgm.duration){bgm.currentTime=M.segs[0]?.off||0;bgm.volume=M.mvol;bgm.play().catch(()=>{});setTimeout(()=>{if(!playing)bgm.pause()},4000)}};
 
 /* texto */
 for(const id of['tpos','tsize','tcol','tdur','tanim'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $(id).children)x.classList.toggle('on',x===b)};
@@ -1384,7 +1481,7 @@ async function saveProject(){
   if(!pid)return;
   const id=pid,files=new Map(clips.map(c=>[fkey(c.file),c.file]));if(music)files.set(fkey(music),music);
   if(clips.length)pthumb=clips[0].thumbs.find(Boolean)||pthumb;
-  const meta={name:pname,updated:Date.now(),thumb:pthumb,dur:totalDur(),clips:clips.map(c=>({k:fkey(c.file),start:c.start,end:c.end,speed:c.speed,trans:c.trans,pos:c.pos})),music:music?fkey(music):null,texts:texts.map(t=>({...t})),M:{...M}};
+  const meta={name:pname,updated:Date.now(),thumb:pthumb,dur:totalDur(),clips:clips.map(c=>({k:fkey(c.file),start:c.start,end:c.end,speed:c.speed,trans:c.trans,pos:c.pos,mute:c.mute})),music:music?fkey(music):null,texts:texts.map(t=>({...t})),M:{...M}};
   try{
     if(!meta.clips.length)await ptx('meta','readwrite',s=>s.delete(id));
     else{
@@ -1397,7 +1494,7 @@ async function saveProject(){
 }
 function resetEditor(){
   pause();projReady=false;clips.splice(0);texts=[];music=null;bgm.removeAttribute('src');Object.assign(M,DEF);$('mvol').value=M.mvol*100;
-  sel=-1;group='';paintTools();PXS=44;tq.length=0;undoS.length=redoS.length=0;lastS=snapS();pid=null;pthumb='';tl.scrollLeft=0;$('sheet').hidden=true;
+  sel=-1;msel=-1;M.segs=[];group='';paintTools();PXS=44;tq.length=0;undoS.length=redoS.length=0;lastS=snapS();pid=null;pthumb='';tl.scrollLeft=0;$('sheet').hidden=true;
 }
 let switching=false;
 async function newProject(){
@@ -1424,10 +1521,11 @@ async function openProject(id){
         base={file:f,info,url:URL.createObjectURL(f),dur:d,thumbs:new Array(n),pics:new Array(n)};cache.set(m.k,base);
       }
       if(!proxies.has(m.k)){const px=await ptx('files','readonly',s=>s.get('px|'+m.k));if(px)proxies.set(m.k,URL.createObjectURL(px))}
-      clips.push({...base,id:++uid,start:m.start,end:m.end,speed:m.speed,trans:m.trans,pos:m.pos});
+      clips.push({...base,id:++uid,start:m.start,end:m.end,speed:m.speed,trans:m.trans,pos:m.pos,mute:m.mute});
     }
     if(missing)throw Error('Falta un video de ese proyecto en la memoria de la app.');
     if(meta.music){music=await ptx('files','readonly',s=>s.get(meta.music))||null;if(music)bgm.src=URL.createObjectURL(music)}
+    if(!meta.M.segs){const o=meta.M;M.segs=music?[{at:o.mbeg||0,len:o.mend==null?null:o.mend-(o.mbeg||0),off:o.mstart||0,fin:o.fin===false?0:1,fout:o.fout===false?0:2}]:[]}
     pid=id;pname=meta.name||'Mi proyecto';pthumb=meta.thumb||'';fitZoom();lastS=snapS();projReady=true;
     show('movie');drawEditor(0);
     switching=false;await prepareProxies();
@@ -1490,7 +1588,7 @@ function goBack(){
   if(!$('pmenu').hidden){$('pmenu').hidden=true;return}
   if(!$('work').hidden){toast('Se está creando el video. Si querés frenarlo, tocá Cancelar.');return}
   if(!$('movie').hidden&&!$('sheet').hidden){$('sheet').hidden=true;return}
-  if(!$('movie').hidden&&group){sel=-1;setGroup('');drawEditor();return}
+  if(!$('movie').hidden&&group){const g=group==='mus'?'audio':'';sel=-1;msel=-1;setGroup(g);drawEditor();return}
   if(!$('done').hidden){const to=doneFrom;show(to);if(to==='movie')drawEditor();return}
   if(!$('movie').hidden||!$('edit').hidden){pause();show('home')}
 }
