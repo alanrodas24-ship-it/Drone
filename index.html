@@ -116,7 +116,7 @@ h1 small{display:block;font-size:12px;font-weight:400;color:var(--mut);letter-sp
   <h2 id="pTitle" hidden>Mis proyectos</h2><div id="projs"></div>
   <h2 id="hTitle" hidden>Recientes</h2><div id="hist"></div>
   <button class="wide" id="bClear" hidden>Borrar historial</button>
-  <p class="note lock"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Tus videos no salen del celular · v14</p>
+  <p class="note lock"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg> Tus videos no salen del celular · v16</p>
   <div id="pmenu" hidden><div><b id="pmName"></b><button class="wide" id="pmRen">Cambiar nombre</button><button class="wide" id="pmDel">Borrar proyecto</button><button class="wide" id="pmNo">Cancelar</button></div></div>
   <input type="file" id="fGal" accept="video/mp4,video/quicktime" hidden>
 </section>
@@ -1190,6 +1190,14 @@ function paintTools(){
   $('tools').scrollLeft=0;queueMicrotask(syncBack);
 }
 function setGroup(g){if(g===group)return;group=g;paintTools()}
+/* tocar la parte oscura suelta el clip elegido */
+let freeTap=false;
+const darkAt=el=>!!el.closest('#tl,#stage')&&!el.closest('.clip,.tr,.plus,.mus');
+$('movie').addEventListener('pointerdown',e=>{freeTap=darkAt(e.target)},true);
+$('movie').addEventListener('click',e=>{
+  if(!freeTap||!darkAt(e.target)||sel<0)return;
+  freeTap=false;pause();sel=-1;drawEditor();
+});
 function drawEditor(at){
   const T=at??now(),has=clips.length>0;
   sel=Math.min(sel,clips.length-1);
